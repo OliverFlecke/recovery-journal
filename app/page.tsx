@@ -23,7 +23,7 @@ async function Journal({ searchParams }: Pick<PageProps<"/">, "searchParams">) {
 
 export default function Home({ searchParams }: PageProps<"/">) {
   return (
-    <main style={{ padding: "0.5rem" }}>
+    <main style={{ padding: "0.25rem" }}>
       <Suspense fallback={<p>Loading…</p>}>
         <Journal searchParams={searchParams} />
       </Suspense>

@@ -21,6 +21,7 @@ three queries it is overkill. We use:
 - **Risk:** `next.config.ts` has `cacheComponents` / `partialPrefetching` / `reactCompiler` on. OpenNext
   support for cacheComponents on Next 16.4 must be verified in step 1; if it breaks the build we turn it off
   (the app is fully dynamic anyway) and note it in AGENTS.md.
+  **Outcome (step 6):** it hangs every request in `pnpm preview`; `cacheComponents` and `partialPrefetching` are now off (`reactCompiler` kept).
 
 ### Media
 - Stored in R2 under key `media/<uuid>.<ext>`; entry row stores `media_key` + `media_type` (MIME).

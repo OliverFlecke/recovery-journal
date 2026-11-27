@@ -32,3 +32,9 @@ Full plan and decisions: `.claude/plan.md` — read it before starting work and 
 - `pnpm db:migrate:local` / `pnpm db:migrate:remote` – apply D1 migrations
 - `pnpm preview` – build with OpenNext and run in the Workers runtime; `pnpm deploy` – deploy
 - Commits: conventional commits (enforced by hk); one commit per plan step. Commit with `mise x -- git commit` so hook tools (betterleaks) are on PATH. If `pnpm lint` prints only an ESLint JSON error, run `node_modules/.bin/biome check` instead. `mise.toml` is user-local, don't commit it.
+
+## Project gotchas
+
+- Do not enable `cacheComponents` / `partialPrefetching` in `next.config.ts`: on Cloudflare Workers (OpenNext) every dynamic request hangs and returns 500 ("Worker's code had hung"). It only shows up in `pnpm preview`, not `pnpm dev`.
+- Calendar day links use `prefetch={false}`; otherwise production prefetches ~30 dynamic pages (each hitting D1) per page view.
+- Media uploaded then replaced/removed before Save is never deleted from R2 (orphan); only a saved entry's old media is cleaned up.

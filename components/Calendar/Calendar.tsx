@@ -98,6 +98,7 @@ export default function Calendar({
               key={date}
               href={`/?date=${date}`}
               scroll={false}
+              prefetch={false}
               className={styles.day}
               aria-current={date === selected ? "date" : undefined}
               data-today={date === today || undefined}

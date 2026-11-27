@@ -2,9 +2,8 @@ import { initOpenNextCloudflareForDev } from "@opennextjs/cloudflare";
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
-  cacheComponents: true,
-  partialPrefetching: true,
+  // cacheComponents/partialPrefetching are off: on Workers (OpenNext) every dynamic request hangs
+  // ("Worker's code had hung", 500). The app is fully dynamic anyway.
   reactCompiler: true,
 };
 

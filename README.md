@@ -1,36 +1,35 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Recovery Journal
 
-## Getting Started
+A private, mobile-first daily journal: one entry per calendar day with notes, a 0-10 score and an optional photo or video.
+Next.js (App Router) on Cloudflare Workers via OpenNext, with D1 (entries) and R2 (media). **There is no auth.**
 
-First, run the development server:
+## Local development
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+mise install            # node + pnpm
+mise x -- pnpm install
+mise x -- pnpm db:migrate:local
+mise x -- pnpm dev      # http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+`next dev` talks to local D1/R2 emulation stored in `.wrangler/state` (same code path as production).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Preview on the Workers runtime
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+mise x -- pnpm preview  # OpenNext build + wrangler dev, http://localhost:8787
+```
 
-## Learn More
+Run `db:migrate:local` first. Check this before deploying: it behaves differently from `next dev`.
 
-To learn more about Next.js, take a look at the following resources:
+## Deploy checklist
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+1. `npx wrangler d1 create recovery-journal`, then paste the printed `database_id` into `wrangler.jsonc`.
+2. `npx wrangler r2 bucket create recovery-journal-media`
+3. `pnpm db:migrate:remote`
+4. `pnpm deploy`
+5. Put **Cloudflare Access** in front of the Worker (Zero Trust > Access > Applications). Without it anyone with the URL can read and write.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Checks
 
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+`pnpm lint`, `node_modules/.bin/tsc --noEmit`, `node --experimental-strip-types --test lib/*.test.ts`, `pnpm build`.
