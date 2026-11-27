@@ -1,0 +1,5 @@
+[tools]
+hk = "2.13"
+pnpm = "12.23"
+actionlint = "1"
+betterleaks = "1.8.1"

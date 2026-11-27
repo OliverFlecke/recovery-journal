@@ -1,0 +1,47 @@
+amends "package://github.com/jdx/hk/releases/download/v2.13.0/hk@2.13.0#/Config.pkl"
+import "package://github.com/jdx/hk/releases/download/v2.13.0/hk@2.13.0#/Builtins.pkl"
+
+exclude = List(
+	"node_modules",
+	"pnpm-lock.yaml",
+	".next",
+	"out",
+	"build",
+)
+
+local linters = new Mapping<String, Step> {
+	["biome"] = Builtins.biome
+	["actionlint"] = Builtins.actionlint
+	["trailing-whitespace"] = Builtins.trailing_whitespace
+	["mixed-line-ending"] = Builtins.mixed_line_ending
+	["fix-smart-quotes"] = Builtins.fix_smart_quotes
+	["check-case-conflict"] = Builtins.check_case_conflict
+}
+
+hooks {
+	["pre-commit"] {
+		fix = true
+		stash = "git"
+		steps {
+			...linters
+			["check-merge-conflict"] = Builtins.check_merge_conflict
+			["check-added-large-files"] = Builtins.check_added_large_files
+			["detect-private-key"] = Builtins.detect_private_key
+			["betterleaks"] = Builtins.betterleaks
+		}
+	}
+	["commit-msg"] {
+		steps {
+			["check-conventional-commit"] {
+				check = "hk util check-conventional-commit {{commit_msg_file}}"
+			}
+		}
+	}
+	["fix"] {
+		fix = true
+		steps { ...linters }
+	}
+	["check"] {
+		steps { ...linters }
+	}
+}
