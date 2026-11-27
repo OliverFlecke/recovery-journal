@@ -23,6 +23,12 @@ export default function Calendar({
   const [view, setView] = useState({ year: sy, month: sm });
   // Fetched months, keyed by year-month; the selected month comes from the server.
   const [fetched, setFetched] = useState<Record<string, Summary>>({});
+  // A new server summary (e.g. after a save) makes cached months stale: drop them.
+  const [seen, setSeen] = useState(initialSummary);
+  if (seen !== initialSummary) {
+    setSeen(initialSummary);
+    setFetched({});
+  }
   // "" on the server/hydration so today's marker can't cause a mismatch.
   const today = useSyncExternalStore(noopSubscribe, localToday, () => "");
 
@@ -30,6 +36,7 @@ export default function Calendar({
   const isSelectedMonth = key === monthKey(sy, sm);
   const summary = isSelectedMonth ? initialSummary : fetched[key];
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: initialSummary re-triggers the fetch after the cache is dropped
   useEffect(() => {
     if (isSelectedMonth) return;
     let stale = false; // a faster month switch must not be overwritten by this response
@@ -39,7 +46,7 @@ export default function Calendar({
     return () => {
       stale = true;
     };
-  }, [isSelectedMonth, key, view.year, view.month]);
+  }, [isSelectedMonth, key, view.year, view.month, initialSummary]);
 
   const scores = new Map(summary?.map((e) => [e.date, e.score]));
   const shift = (delta: number) =>

@@ -1,19 +1,22 @@
 import { Suspense } from "react";
-import { getMonthSummary } from "@/app/actions";
+import { getEntry, getMonthSummary } from "@/app/actions";
 import Calendar from "@/components/Calendar/Calendar";
 import TodayRedirect from "@/components/Calendar/TodayRedirect";
+import EntryPanel from "@/components/EntryPanel/EntryPanel";
 import { isValidDate } from "@/lib/validation";
 
 async function Journal({ searchParams }: Pick<PageProps<"/">, "searchParams">) {
   const { date } = await searchParams;
   if (!isValidDate(date)) return <TodayRedirect />;
   const [y, m] = date.split("-").map(Number);
-  const summary = await getMonthSummary(y, m);
+  const [summary, entry] = await Promise.all([
+    getMonthSummary(y, m),
+    getEntry(date),
+  ]);
   return (
     <>
       <Calendar selected={date} initialSummary={summary} />
-      {/* Step 5 replaces this with the entry panel. */}
-      <div>Selected: {date}</div>
+      <EntryPanel key={date} date={date} entry={entry} />
     </>
   );
 }

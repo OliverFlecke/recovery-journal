@@ -1,0 +1,25 @@
+.panel {
+  --accent: #2563eb;
+  --muted: #6b7280;
+  --border: #e5e7eb;
+  --error: #b91c1c;
+  width: 100%;
+  max-width: 28rem;
+  margin: 0 auto;
+  padding: 0.5rem;
+}
+
+@media (prefers-color-scheme: dark) {
+  .panel {
+    --accent: #60a5fa;
+    --muted: #9ca3af;
+    --border: #2a2a2a;
+    --error: #f87171;
+  }
+}
+
+.heading {
+  margin-bottom: 0.75rem;
+  font-size: 1.125rem;
+  font-weight: 600;
+}
