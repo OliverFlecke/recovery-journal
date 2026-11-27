@@ -31,4 +31,4 @@ Full plan and decisions: `.claude/plan.md` — read it before starting work and 
 - `pnpm lint` / `pnpm format` – biome
 - `pnpm db:migrate:local` / `pnpm db:migrate:remote` – apply D1 migrations
 - `pnpm preview` – build with OpenNext and run in the Workers runtime; `pnpm deploy` – deploy
-- Commits: conventional commits (enforced by hk); one commit per plan step. `mise.toml` is user-local, don't commit it.
+- Commits: conventional commits (enforced by hk); one commit per plan step. Commit with `mise x -- git commit` so hook tools (betterleaks) are on PATH. If `pnpm lint` prints only an ESLint JSON error, run `node_modules/.bin/biome check` instead. `mise.toml` is user-local, don't commit it.
