@@ -1,4 +1,5 @@
 import { type Entry, getDb } from "./db";
+import { getMedia } from "./media";
 import type { EntryInput } from "./validation";
 
 export async function getEntry(date: string): Promise<Entry | null> {
@@ -34,4 +35,17 @@ export async function upsertEntry(e: EntryInput): Promise<void> {
     )
     .bind(e.date, e.body, e.score, e.media_key, e.media_type)
     .run();
+}
+
+// Upserts, then deletes the previous media object if it was replaced or removed.
+// Throws if a new media_key is not in R2 or its type does not match the stored one.
+export async function saveEntryWithMedia(e: EntryInput): Promise<void> {
+  const old = (await getEntry(e.date))?.media_key ?? null;
+  if (e.media_key && e.media_key !== old) {
+    const head = await getMedia().head(e.media_key);
+    if (!head || head.httpMetadata?.contentType !== e.media_type)
+      throw new Error("Unknown media");
+  }
+  await upsertEntry(e);
+  if (old && old !== e.media_key) await getMedia().delete(old);
 }

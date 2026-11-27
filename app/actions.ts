@@ -19,7 +19,7 @@ export async function saveEntry(
   const parsed = parseEntryForm((k) => formData.get(k) ?? undefined);
   if (!parsed.ok) return parsed;
   try {
-    await db.upsertEntry(parsed.value);
+    await db.saveEntryWithMedia(parsed.value);
   } catch {
     return { ok: false, error: "Could not save entry" };
   }
