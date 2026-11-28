@@ -1,13 +1,13 @@
+import { unauthorized } from "next/navigation";
 import { Suspense } from "react";
 import { getEntry, getMonthSummary } from "@/app/actions";
 import Calendar from "@/components/Calendar/Calendar";
 import TodayRedirect from "@/components/Calendar/TodayRedirect";
 import EntryPanel from "@/components/EntryPanel/EntryPanel";
-import { requireAccess } from "@/lib/access";
+import { getAccessEmail } from "@/lib/access";
 import { isValidDate } from "@/lib/validation";
 
 async function Journal({ searchParams }: Pick<PageProps<"/">, "searchParams">) {
-  await requireAccess();
   const { date } = await searchParams;
   if (!isValidDate(date)) return <TodayRedirect />;
   const [y, m] = date.split("-").map(Number);
@@ -23,7 +23,9 @@ async function Journal({ searchParams }: Pick<PageProps<"/">, "searchParams">) {
   );
 }
 
-export default function Home({ searchParams }: PageProps<"/">) {
+// Checked here, outside <Suspense>, so a rejected request gets a real 401 status.
+export default async function Home({ searchParams }: PageProps<"/">) {
+  if (!(await getAccessEmail())) unauthorized();
   return (
     <main style={{ padding: "0.25rem" }}>
       <Suspense fallback={<p>Loading…</p>}>

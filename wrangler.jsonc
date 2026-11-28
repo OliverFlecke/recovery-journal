@@ -10,7 +10,7 @@
   },
   "d1_databases": [
     {
-      "binding": "recovery_journal",
+      "binding": "DB",
       "database_name": "recovery-journal",
       "database_id": "28ec7cd0-f40c-4d56-a5bc-ec986e91e3bb",
       "migrations_dir": "migrations"
