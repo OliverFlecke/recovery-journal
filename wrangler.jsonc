@@ -22,9 +22,8 @@
       "bucket_name": "recovery-journal-media"
     }
   ],
-  // Fill in from Zero Trust > Access > Applications. Empty = every request is rejected (fail closed).
   "vars": {
-    "CF_ACCESS_TEAM_DOMAIN": "",
-    "CF_ACCESS_AUD": ""
+    "CF_ACCESS_TEAM_DOMAIN": "fleckenstein.cloudflareaccess.com",
+    "CF_ACCESS_AUD": "cfba27f8204937f6365ec1a6a9973b62a2796ef430cd4a51d9f0ab1a6b0c495d" // betterleaks:allow (AUD tag is an identifier, not a secret)
   }
 }
