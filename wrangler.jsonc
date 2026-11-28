@@ -4,17 +4,27 @@
   "main": ".open-next/worker.js",
   "compatibility_date": "2026-11-01",
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
-  "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS"
+  },
   "d1_databases": [
     {
-      "binding": "DB",
+      "binding": "recovery_journal",
       "database_name": "recovery-journal",
-      // Placeholder: replace with the id printed by `wrangler d1 create recovery-journal` before deploying.
-      "database_id": "00000000-0000-0000-0000-000000000000",
+      "database_id": "28ec7cd0-f40c-4d56-a5bc-ec986e91e3bb",
       "migrations_dir": "migrations"
     }
   ],
   "r2_buckets": [
-    { "binding": "MEDIA", "bucket_name": "recovery-journal-media" }
-  ]
+    {
+      "binding": "MEDIA",
+      "bucket_name": "recovery-journal-media"
+    }
+  ],
+  // Fill in from Zero Trust > Access > Applications. Empty = every request is rejected (fail closed).
+  "vars": {
+    "CF_ACCESS_TEAM_DOMAIN": "",
+    "CF_ACCESS_AUD": ""
+  }
 }

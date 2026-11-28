@@ -1,3 +1,4 @@
+import { getAccessEmail } from "@/lib/access";
 import { getMedia } from "@/lib/media";
 
 const NAME =
@@ -7,6 +8,8 @@ export async function GET(
   request: Request,
   { params }: { params: Promise<{ name: string }> },
 ) {
+  if (!(await getAccessEmail()))
+    return new Response("Unauthorized", { status: 401 });
   const { name } = await params;
   if (!NAME.test(name)) return new Response("Not found", { status: 404 });
 

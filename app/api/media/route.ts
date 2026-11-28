@@ -1,9 +1,11 @@
+import { getAccessEmail } from "@/lib/access";
 import { getMedia, MAX_MEDIA_BYTES, MEDIA_EXT } from "@/lib/media";
 
 const err = (error: string, status: number) =>
   Response.json({ error }, { status });
 
 export async function POST(request: Request) {
+  if (!(await getAccessEmail())) return err("Unauthorized", 401);
   // Cheap reject before buffering the body (multipart overhead is small).
   const len = Number(request.headers.get("content-length"));
   if (len > MAX_MEDIA_BYTES + 64 * 1024) return err("File too large", 413);
