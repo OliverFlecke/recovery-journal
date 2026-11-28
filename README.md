@@ -1,5 +1,8 @@
 # Recovery Journal
 
+[![Build and deploy](https://github.com/OliverFlecke/recovery-journal/actions/workflows/main.yml/badge.svg)](https://github.com/OliverFlecke/recovery-journal/actions/workflows/main.yml)
+[![Renovate](https://github.com/OliverFlecke/recovery-journal/actions/workflows/renovate.yaml/badge.svg)](https://github.com/OliverFlecke/recovery-journal/actions/workflows/renovate.yaml)
+
 A private, mobile-first daily journal: one entry per calendar day with notes, a 0-10 score and an optional photo or video.
 Next.js (App Router) on Cloudflare Workers via OpenNext, with D1 (entries) and R2 (media).
 
@@ -34,7 +37,3 @@ Run `db:migrate:local` first. Check this before deploying: it behaves differentl
    - Copy the application's **AUD tag** and your team domain (`<team>.cloudflareaccess.com`) into `vars` in `wrangler.jsonc` (`CF_ACCESS_AUD`, `CF_ACCESS_TEAM_DOMAIN`), then redeploy.
    - The Worker verifies the `Cf-Access-Jwt-Assertion` JWT on every page, server action and media request (`lib/access.ts`). With the vars empty it rejects everything.
    - Local: `pnpm dev` skips the check. For `pnpm preview` create `.dev.vars` containing `ACCESS_BYPASS=1` (gitignored, never deploy it).
-
-## Checks
-
-`pnpm lint`, `node_modules/.bin/tsc --noEmit`, `node --experimental-strip-types --test lib/*.test.ts`, `pnpm build`.
