@@ -1,29 +1,38 @@
 {
-  "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "recovery-journal",
-  "main": ".open-next/worker.js",
-  "compatibility_date": "2026-11-01",
-  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
-  "assets": {
-    "directory": ".open-next/assets",
-    "binding": "ASSETS"
-  },
-  "d1_databases": [
-    {
-      "binding": "DB",
-      "database_name": "recovery-journal",
-      "database_id": "28ec7cd0-f40c-4d56-a5bc-ec986e91e3bb",
-      "migrations_dir": "migrations"
-    }
-  ],
-  "r2_buckets": [
-    {
-      "binding": "MEDIA",
-      "bucket_name": "recovery-journal-media"
-    }
-  ],
-  "vars": {
-    "CF_ACCESS_TEAM_DOMAIN": "fleckenstein.cloudflareaccess.com",
-    "CF_ACCESS_AUD": "cfba27f8204937f6365ec1a6a9973b62a2796ef430cd4a51d9f0ab1a6b0c495d" // betterleaks:allow (AUD tag is an identifier, not a secret)
-  }
+	"$schema": "node_modules/wrangler/config-schema.json",
+	"name": "recovery-journal",
+	"main": ".open-next/worker.js",
+	"compatibility_date": "2026-11-01",
+	"compatibility_flags": [
+		"nodejs_compat",
+		"global_fetch_strictly_public"
+	],
+	"assets": {
+		"directory": ".open-next/assets",
+		"binding": "ASSETS"
+	},
+	"observability": {
+		"logs": {
+			"enabled": false,
+			"invocation_logs": true
+		}
+	},
+	"d1_databases": [
+		{
+			"binding": "DB",
+			"database_name": "recovery-journal",
+			"database_id": "28ec7cd0-f40c-4d56-a5bc-ec986e91e3bb",
+			"migrations_dir": "migrations"
+		}
+	],
+	"r2_buckets": [
+		{
+			"binding": "MEDIA",
+			"bucket_name": "recovery-journal-media"
+		}
+	],
+	"vars": {
+		"CF_ACCESS_TEAM_DOMAIN": "fleckenstein.cloudflareaccess.com",
+		"CF_ACCESS_AUD": "cfba27f8204937f6365ec1a6a9973b62a2796ef430cd4a51d9f0ab1a6b0c495d" // betterleaks:allow (AUD tag is an identifier, not a secret)
+	}
 }
