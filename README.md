@@ -1,7 +1,7 @@
 # Recovery Journal
 
 A private, mobile-first daily journal: one entry per calendar day with notes, a 0-10 score and an optional photo or video.
-Next.js (App Router) on Cloudflare Workers via OpenNext, with D1 (entries) and R2 (media). **There is no auth.**
+Next.js (App Router) on Cloudflare Workers via OpenNext, with D1 (entries) and R2 (media).
 
 ## Local development
 
