@@ -1,35 +1,35 @@
 {
-  "name": "recovery-journal",
-  "version": "0.1.0",
-  "private": true,
-  "scripts": {
-    "dev": "next dev --experimental-https",
-    "build": "next build",
-    "start": "next start",
-    "lint": "biome check",
-    "test": "node --test",
-    "format": "biome format --write",
-    "db:migrate:local": "wrangler d1 migrations apply DB --local",
-    "db:migrate:remote": "wrangler d1 migrations apply DB --remote",
-    "preview": "opennextjs-cloudflare build && opennextjs-cloudflare preview",
-    "deploy": "opennextjs-cloudflare build && opennextjs-cloudflare deploy",
-    "cf-typegen": "wrangler types --include-runtime=false --env-interface CloudflareEnv cloudflare-env.d.ts"
-  },
-  "dependencies": {
-    "@opennextjs/cloudflare": "^1.20.19",
-    "jose": "6.2.18",
-    "next": "16.4.6",
-    "react": "19.3.1",
-    "react-dom": "19.3.1"
-  },
-  "devDependencies": {
-    "@biomejs/biome": "2.6.9",
-    "@cloudflare/workers-types": "^5.20261127.1",
-    "@types/node": "^26.6.11",
-    "@types/react": "^19",
-    "@types/react-dom": "^19",
-    "babel-plugin-react-compiler": "1.0.0",
-    "typescript": "^6"
-  },
-  "packageManager": "pnpm"
+	"name": "recovery-journal",
+	"version": "0.1.0",
+	"private": true,
+	"scripts": {
+		"dev": "next dev --experimental-https",
+		"build": "next build",
+		"start": "next start",
+		"lint": "biome check",
+		"test": "node --test",
+		"format": "biome format --write",
+		"db:migrate:local": "wrangler d1 migrations apply DB --local",
+		"db:migrate:remote": "wrangler d1 migrations apply DB --remote",
+		"preview": "opennextjs-cloudflare build && opennextjs-cloudflare preview",
+		"deploy": "opennextjs-cloudflare build && opennextjs-cloudflare deploy",
+		"cf-typegen": "wrangler types --include-runtime=false --env-interface CloudflareEnv cloudflare-env.d.ts"
+	},
+	"dependencies": {
+		"@opennextjs/cloudflare": "^1.20.19",
+		"jose": "6.2.18",
+		"next": "16.4.6",
+		"react": "19.3.1",
+		"react-dom": "19.3.1"
+	},
+	"devDependencies": {
+		"@biomejs/biome": "2.6.9",
+		"@cloudflare/workers-types": "^5.20261127.1",
+		"@types/node": "^26.6.11",
+		"@types/react": "^19",
+		"@types/react-dom": "^19",
+		"babel-plugin-react-compiler": "1.0.0",
+		"typescript": "^6"
+	},
+	"packageManager": "pnpm"
 }

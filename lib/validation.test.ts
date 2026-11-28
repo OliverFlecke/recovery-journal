@@ -6,58 +6,58 @@ const U = "123e4567-e89b-12d3-a456-426614174000";
 const form = (o: Record<string, unknown>) => parseEntryForm((k) => o[k]);
 
 test("dates", () => {
-  assert.ok(isValidDate("2024-02-29"));
-  for (const d of [
-    "2023-02-29",
-    "2024-13-01",
-    "2024-1-01",
-    "2024-04-31",
-    "",
-    5,
-    null,
-  ])
-    assert.ok(!isValidDate(d), String(d));
+	assert.ok(isValidDate("2024-02-29"));
+	for (const d of [
+		"2023-02-29",
+		"2024-13-01",
+		"2024-1-01",
+		"2024-04-31",
+		"",
+		5,
+		null,
+	])
+		assert.ok(!isValidDate(d), String(d));
 });
 test("months", () => {
-  assert.ok(isValidMonth(2024, 12));
-  for (const [y, m] of [
-    [2024, 0],
-    [2024, 13],
-    [2024, 1.5],
-    [99, 1],
-    ["2024", 1],
-  ])
-    assert.ok(!isValidMonth(y, m));
+	assert.ok(isValidMonth(2024, 12));
+	for (const [y, m] of [
+		[2024, 0],
+		[2024, 13],
+		[2024, 1.5],
+		[99, 1],
+		["2024", 1],
+	])
+		assert.ok(!isValidMonth(y, m));
 });
 test("entry form", () => {
-  assert.ok(form({ date: "2024-01-01", score: "0", body: "x" }).ok);
-  assert.ok(
-    form({
-      date: "2024-01-01",
-      score: "10",
-      media_key: `media/${U}.jpg`,
-      media_type: "image/jpeg",
-    }).ok,
-  );
-  for (const bad of [
-    { date: "2024-01-01", score: "11" },
-    { date: "2024-01-01", score: "-1" },
-    { date: "2024-01-01", score: "5.5" },
-    { date: "2024-01-01", score: "" },
-    { date: "2024-01-01", score: "5", body: "x".repeat(10_001) },
-    {
-      date: "2024-01-01",
-      score: "5",
-      media_key: "media/../x.jpg",
-      media_type: "image/jpeg",
-    },
-    { date: "2024-01-01", score: "5", media_key: `media/${U}.jpg` },
-    {
-      date: "2024-01-01",
-      score: "5",
-      media_key: `media/${U}.jpg`,
-      media_type: "text/html",
-    },
-  ])
-    assert.ok(!form(bad).ok, JSON.stringify(bad));
+	assert.ok(form({ date: "2024-01-01", score: "0", body: "x" }).ok);
+	assert.ok(
+		form({
+			date: "2024-01-01",
+			score: "10",
+			media_key: `media/${U}.jpg`,
+			media_type: "image/jpeg",
+		}).ok,
+	);
+	for (const bad of [
+		{ date: "2024-01-01", score: "11" },
+		{ date: "2024-01-01", score: "-1" },
+		{ date: "2024-01-01", score: "5.5" },
+		{ date: "2024-01-01", score: "" },
+		{ date: "2024-01-01", score: "5", body: "x".repeat(10_001) },
+		{
+			date: "2024-01-01",
+			score: "5",
+			media_key: "media/../x.jpg",
+			media_type: "image/jpeg",
+		},
+		{ date: "2024-01-01", score: "5", media_key: `media/${U}.jpg` },
+		{
+			date: "2024-01-01",
+			score: "5",
+			media_key: `media/${U}.jpg`,
+			media_type: "text/html",
+		},
+	])
+		assert.ok(!form(bad).ok, JSON.stringify(bad));
 });

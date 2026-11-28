@@ -5,6 +5,7 @@ pnpm = "12.23"
 actionlint = "1"
 betterleaks = "1.8.1"
 wrangler = "4.168"
+biome = "2.6.9"
 
 [env]
 BETTERLEAKS_CONFIG = ".betterleaks.toml"

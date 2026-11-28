@@ -1,26 +1,26 @@
 .picker {
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
+	display: flex;
+	flex-direction: column;
+	gap: 0.5rem;
 }
 
 .label {
-  font-size: 1rem;
-  font-weight: 600;
+	font-size: 1rem;
+	font-weight: 600;
 }
 
 .file {
-  width: 100%;
-  min-height: 44px;
-  font-size: 1rem;
-  color: inherit;
+	width: 100%;
+	min-height: 44px;
+	font-size: 1rem;
+	color: inherit;
 }
 
 .progress {
-  width: 100%;
+	width: 100%;
 }
 
 .error {
-  font-size: 1rem;
-  color: var(--error);
+	font-size: 1rem;
+	color: var(--error);
 }

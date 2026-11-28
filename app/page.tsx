@@ -8,29 +8,29 @@ import { getAccessEmail } from "@/lib/access";
 import { isValidDate } from "@/lib/validation";
 
 async function Journal({ searchParams }: Pick<PageProps<"/">, "searchParams">) {
-  const { date } = await searchParams;
-  if (!isValidDate(date)) return <TodayRedirect />;
-  const [y, m] = date.split("-").map(Number);
-  const [summary, entry] = await Promise.all([
-    getMonthSummary(y, m),
-    getEntry(date),
-  ]);
-  return (
-    <>
-      <Calendar selected={date} initialSummary={summary} />
-      <EntryPanel key={date} date={date} entry={entry} />
-    </>
-  );
+	const { date } = await searchParams;
+	if (!isValidDate(date)) return <TodayRedirect />;
+	const [y, m] = date.split("-").map(Number);
+	const [summary, entry] = await Promise.all([
+		getMonthSummary(y, m),
+		getEntry(date),
+	]);
+	return (
+		<>
+			<Calendar selected={date} initialSummary={summary} />
+			<EntryPanel key={date} date={date} entry={entry} />
+		</>
+	);
 }
 
 // Checked here, outside <Suspense>, so a rejected request gets a real 401 status.
 export default async function Home({ searchParams }: PageProps<"/">) {
-  if (!(await getAccessEmail())) unauthorized();
-  return (
-    <main style={{ padding: "0.25rem" }}>
-      <Suspense fallback={<p>Loading…</p>}>
-        <Journal searchParams={searchParams} />
-      </Suspense>
-    </main>
-  );
+	if (!(await getAccessEmail())) unauthorized();
+	return (
+		<main style={{ padding: "0.25rem" }}>
+			<Suspense fallback={<p>Loading…</p>}>
+				<Journal searchParams={searchParams} />
+			</Suspense>
+		</main>
+	);
 }
