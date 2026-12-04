@@ -1,13 +1,17 @@
 {
 	"$schema": "https://docs.renovatebot.com/renovate-schema.json",
 	"extends": ["config:recommended"],
+	"minimumReleaseAge": "1 day",
+	"platformAutomerge": true,
+	"platformCommit": "enabled",
+	"postUpdateOptions": ["pnpmDedupe"],
+	"prConcurrentLimit": 5,
+	"prHourlyLimit": 0,
+	"rebaseWhen": "behind-base-branch",
 	"lockFileMaintenance": {
 		"enabled": true,
 		"automerge": true
 	},
-	"prConcurrentLimit": 5,
-	"prHourlyLimit": 0,
-	"minimumReleaseAge": "1 day",
 	"packageRules": [
 		{
 			"description": "automerge everything except major once checks pass",
@@ -15,9 +19,21 @@
 			"automerge": true
 		},
 		{
-			"description": "group mise tool bumps",
+			"description": "request review on all major updates",
+			"matchUpdateTypes": ["major"],
+			"reviewers": ["OliverFlecke"]
+		},
+		{
+			"description": "group mise tool minor/patch bumps",
 			"matchManagers": ["mise"],
-			"groupName": "mise tools"
+			"matchUpdateTypes": ["minor", "patch"],
+			"groupName": "mise tools (non-major)"
+		},
+		{
+			"description": "group mise tool major bumps",
+			"matchManagers": ["mise"],
+			"matchUpdateTypes": ["major"],
+			"groupName": "mise tools (major)"
 		},
 		{
 			"description": "bump hk in mise.toml and hk.pkl together",
@@ -49,6 +65,11 @@
 			"matchManagers": ["npm"],
 			"matchUpdateTypes": ["major"],
 			"minimumReleaseAge": "7 days"
+		},
+		{
+			"description": "bump biome in mise.toml and the biome.json schema together",
+			"matchPackageNames": ["@biomejs/biome", "biome", "biomejs/biome"],
+			"groupName": "biome"
 		}
 	],
 	"customManagers": [
@@ -62,10 +83,16 @@
 			],
 			"depNameTemplate": "jdx/hk",
 			"datasourceTemplate": "github-releases"
+		},
+		{
+			"customType": "regex",
+			"description": "keep the biome.json $schema version in sync with biome",
+			"managerFilePatterns": ["/(^|/)biome\\.json$/"],
+			"matchStrings": [
+				"schemas/(?<currentValue>\\d+\\.\\d+\\.\\d+)/schema\\.json"
+			],
+			"depNameTemplate": "@biomejs/biome",
+			"datasourceTemplate": "npm"
 		}
-	],
-	"platformAutomerge": true,
-	"platformCommit": "enabled",
-	"rebaseWhen": "behind-base-branch",
-	"postUpdateOptions": ["pnpmDedupe"]
+	]
 }
