@@ -1,18 +1,18 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { buildMonthGrid, buildWeek, localToday, ymd } from "./calendar.ts";
+import { buildMonthWeeks, buildWeek, localToday, ymd } from "./calendar.ts";
 
-test("grid is Monday-first", () => {
+test("month weeks are full and Monday-first", () => {
 	// 2024-02-01 is a Thursday, leap year
-	const g = buildMonthGrid(2024, 2);
-	assert.deepEqual(g.slice(0, 4), [null, null, null, "2024-02-01"]);
-	assert.equal(g.length, 3 + 29);
-	assert.equal(g.at(-1), "2024-02-29");
-	// 2024-04-01 is a Monday: no blanks
-	assert.equal(buildMonthGrid(2024, 4)[0], "2024-04-01");
-	// 2023-10-01 is a Sunday: 6 blanks
-	assert.equal(buildMonthGrid(2023, 10).indexOf("2023-10-01"), 6);
-	assert.equal(buildMonthGrid(2024, 12).at(-1), "2024-12-31");
+	const w = buildMonthWeeks(2024, 2);
+	assert.deepEqual(w[0][0], "2024-01-29");
+	assert.equal(w.at(-1)?.[6], "2024-03-03");
+	// 2024-04-01 is a Monday: starts on the 1st
+	assert.equal(buildMonthWeeks(2024, 4)[0][0], "2024-04-01");
+	// 2023-10-01 is a Sunday: first week is Sep 25-Oct 1
+	assert.equal(buildMonthWeeks(2023, 10)[0][6], "2023-10-01");
+	// month ending on a Sunday adds no extra week
+	assert.equal(buildMonthWeeks(2024, 6).at(-1)?.[6], "2024-06-30");
 });
 
 test("local dates", () => {
