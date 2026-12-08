@@ -22,7 +22,7 @@ export async function GET(
 	const headers = new Headers({
 		"Content-Type": obj.httpMetadata?.contentType ?? "application/octet-stream",
 		ETag: obj.httpEtag,
-		"Cache-Control": "public, max-age=31536000, immutable",
+		"Cache-Control": "private, max-age=31536000, immutable",
 		"Accept-Ranges": "bytes",
 		"X-Content-Type-Options": "nosniff",
 	});
