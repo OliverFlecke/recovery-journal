@@ -1,10 +1,13 @@
 import { getAccessEmail } from "@/lib/access";
 import { getMedia, MAX_MEDIA_BYTES, MEDIA_EXT } from "@/lib/media";
+import { isSameOrigin } from "@/lib/validation";
 
 const err = (error: string, status: number) =>
 	Response.json({ error }, { status });
 
 export async function POST(request: Request) {
+	if (!isSameOrigin(request.headers.get("origin"), request.url))
+		return err("Forbidden", 403);
 	if (!(await getAccessEmail())) return err("Unauthorized", 401);
 	// Cheap reject before buffering the body (multipart overhead is small).
 	const len = Number(request.headers.get("content-length"));

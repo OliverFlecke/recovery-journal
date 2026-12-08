@@ -1,4 +1,14 @@
 export const MAX_BODY = 10_000;
+
+// CSRF guard for route handlers (server actions get Next's own check). Browsers always send
+// Origin on POST, so a missing or mismatched one is rejected.
+export function isSameOrigin(origin: string | null, requestUrl: string) {
+	try {
+		return origin !== null && new URL(origin).host === new URL(requestUrl).host;
+	} catch {
+		return false;
+	}
+}
 const MEDIA_KEY =
 	/^media\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.[a-z0-9]{1,8}$/;
 const MEDIA_TYPE = /^(image|video)\/[a-z0-9.+-]{1,100}$/;

@@ -1,6 +1,24 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { isValidDate, isValidMonth, parseEntryForm } from "./validation.ts";
+import {
+	isSameOrigin,
+	isValidDate,
+	isValidMonth,
+	parseEntryForm,
+} from "./validation.ts";
+
+test("same origin", () => {
+	const url = "https://journal.example.com/api/media";
+	assert.ok(isSameOrigin("https://journal.example.com", url));
+	for (const o of [
+		null,
+		"",
+		"null",
+		"https://evil.example",
+		"http://journal.example.com:8080",
+	])
+		assert.ok(!isSameOrigin(o, url), String(o));
+});
 
 const U = "123e4567-e89b-12d3-a456-426614174000";
 const form = (o: Record<string, unknown>) => parseEntryForm((k) => o[k]);
