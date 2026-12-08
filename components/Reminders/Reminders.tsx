@@ -122,7 +122,7 @@ export default function Reminders({ publicKey }: { publicKey: string }) {
 	if (status === "loading") return null;
 	return (
 		<section className={styles.reminders}>
-			{(status === "off" || status === "on") && (
+			{status === "on" && (
 				<label className={styles.time}>
 					Remind me at
 					<select
