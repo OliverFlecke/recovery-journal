@@ -73,3 +73,62 @@ export function parseEntryForm(
 		value: { date, body, score, media_key: key, media_type: type },
 	};
 }
+
+export type PushSubscriptionInput = {
+	endpoint: string;
+	p256dh: string;
+	auth: string;
+	timezone: string;
+	reminder_hour: number;
+};
+
+const B64URL = /^[A-Za-z0-9_-]{1,512}$/;
+
+export function isValidHour(h: unknown): h is number {
+	return Number.isInteger(h) && (h as number) >= 0 && (h as number) <= 23;
+}
+
+export function isValidTimezone(tz: unknown): tz is string {
+	if (typeof tz !== "string" || tz.length > 64) return false;
+	try {
+		new Intl.DateTimeFormat("en", { timeZone: tz });
+		return true;
+	} catch {
+		return false;
+	}
+}
+
+// Parses an untrusted PushSubscription.toJSON() plus timezone.
+export function parsePushSubscription(
+	endpoint: unknown,
+	keys: unknown,
+	timezone: unknown,
+	hour: unknown,
+): { ok: true; value: PushSubscriptionInput } | { ok: false; error: string } {
+	const k = (keys ?? {}) as Record<string, unknown>;
+	try {
+		if (
+			typeof endpoint !== "string" ||
+			endpoint.length > 2048 ||
+			new URL(endpoint).protocol !== "https:"
+		)
+			throw new Error();
+	} catch {
+		return { ok: false, error: "Invalid endpoint" };
+	}
+	const { p256dh, auth } = k;
+	if (
+		typeof p256dh !== "string" ||
+		typeof auth !== "string" ||
+		!B64URL.test(p256dh) ||
+		!B64URL.test(auth)
+	)
+		return { ok: false, error: "Invalid keys" };
+	if (!isValidTimezone(timezone))
+		return { ok: false, error: "Invalid timezone" };
+	if (!isValidHour(hour)) return { ok: false, error: "Invalid reminder time" };
+	return {
+		ok: true,
+		value: { endpoint, p256dh, auth, timezone, reminder_hour: hour },
+	};
+}

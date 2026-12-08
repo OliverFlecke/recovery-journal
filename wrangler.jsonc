@@ -1,7 +1,7 @@
 {
 	"$schema": "node_modules/wrangler/config-schema.json",
 	"name": "recovery-journal",
-	"main": ".open-next/worker.js",
+	"main": "worker.ts",
 	"workers_dev": false,
 	"preview_urls": false,
 	"compatibility_date": "2026-11-01",
@@ -10,6 +10,7 @@
 		"directory": ".open-next/assets",
 		"binding": "ASSETS"
 	},
+	"triggers": { "crons": ["0 * * * *"] },
 	"observability": {
 		"logs": {
 			"enabled": false,
@@ -32,6 +33,8 @@
 	],
 	"vars": {
 		"CF_ACCESS_TEAM_DOMAIN": "fleckenstein.cloudflareaccess.com",
+		"VAPID_SUBJECT": "https://recovery-journal.flecke.xyz", // push services require a mailto: or https: contact
+		"VAPID_PUBLIC_KEY": "BEz6EQdUXu5rDqYKRdUv5i_HdQOKBItZn1jYOQLgqoLM4ivYRo95XIwl0YSBNq5JwPJjuiTaLXS99BclpVFo0dg", // public by design; the private key is a wrangler secret
 		"CF_ACCESS_AUD": "cfba27f8204937f6365ec1a6a9973b62a2796ef430cd4a51d9f0ab1a6b0c495d" // betterleaks:allow (AUD tag is an identifier, not a secret)
 	}
 }

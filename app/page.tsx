@@ -4,6 +4,8 @@ import { getEntry, getMonthSummary } from "@/app/actions";
 import Calendar from "@/components/Calendar/Calendar";
 import TodayRedirect from "@/components/Calendar/TodayRedirect";
 import EntryPanel from "@/components/EntryPanel/EntryPanel";
+import TimezoneSync from "@/components/Reminders/TimezoneSync";
+import SettingsLink from "@/components/SettingsLink/SettingsLink";
 import { getAccessEmail } from "@/lib/access";
 import { isValidDate } from "@/lib/validation";
 
@@ -28,6 +30,8 @@ export default async function Home({ searchParams }: PageProps<"/">) {
 	if (!(await getAccessEmail())) unauthorized();
 	return (
 		<main style={{ padding: "0.25rem" }}>
+			<TimezoneSync />
+			<SettingsLink />
 			<Suspense fallback={<p>Loading…</p>}>
 				<Journal searchParams={searchParams} />
 			</Suspense>
