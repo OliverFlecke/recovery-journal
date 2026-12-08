@@ -5,6 +5,7 @@ import {
 	isValidDate,
 	isValidMonth,
 	parseEntryForm,
+	parsePushSubscription,
 } from "./validation.ts";
 
 test("same origin", () => {
@@ -78,4 +79,22 @@ test("entry form", () => {
 		},
 	])
 		assert.ok(!form(bad).ok, JSON.stringify(bad));
+});
+
+test("push subscription", () => {
+	const keys = { p256dh: "BNc_-abc", auth: "xyz_-1" };
+	const ok = parsePushSubscription(
+		"https://push.example.com/x",
+		keys,
+		"Asia/Singapore",
+	);
+	assert.ok(ok.ok);
+	for (const [e, k, tz] of [
+		["http://push.example.com/x", keys, "Asia/Singapore"],
+		["not a url", keys, "Asia/Singapore"],
+		["https://push.example.com/x", { p256dh: "a b", auth: "x" }, "UTC"],
+		["https://push.example.com/x", null, "UTC"],
+		["https://push.example.com/x", keys, "Mars/Base"],
+	] as const)
+		assert.ok(!parsePushSubscription(e, k, tz).ok);
 });

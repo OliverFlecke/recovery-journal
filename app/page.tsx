@@ -1,9 +1,11 @@
+import { getCloudflareContext } from "@opennextjs/cloudflare";
 import { unauthorized } from "next/navigation";
 import { Suspense } from "react";
 import { getEntry, getMonthSummary } from "@/app/actions";
 import Calendar from "@/components/Calendar/Calendar";
 import TodayRedirect from "@/components/Calendar/TodayRedirect";
 import EntryPanel from "@/components/EntryPanel/EntryPanel";
+import Reminders from "@/components/Reminders/Reminders";
 import { getAccessEmail } from "@/lib/access";
 import { isValidDate } from "@/lib/validation";
 
@@ -31,6 +33,7 @@ export default async function Home({ searchParams }: PageProps<"/">) {
 			<Suspense fallback={<p>Loading…</p>}>
 				<Journal searchParams={searchParams} />
 			</Suspense>
+			<Reminders publicKey={getCloudflareContext().env.VAPID_PUBLIC_KEY} />
 		</main>
 	);
 }

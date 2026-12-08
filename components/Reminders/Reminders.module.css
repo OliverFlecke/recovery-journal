@@ -1,0 +1,12 @@
+.reminders {
+	display: flex;
+	flex-direction: column;
+	gap: 0.5rem;
+	padding: 1rem 0.25rem;
+}
+
+.hint {
+	margin: 0;
+	font-size: 0.875rem;
+	opacity: 0.75;
+}
