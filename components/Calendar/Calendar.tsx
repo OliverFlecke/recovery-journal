@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { getMonthSummary } from "@/app/actions";
 import SettingsLink from "@/components/SettingsLink/SettingsLink";
-import { buildMonthGrid, buildWeek, localToday } from "@/lib/calendar";
+import { buildMonthWeeks, buildWeek, localToday } from "@/lib/calendar";
 import styles from "./Calendar.module.css";
 
 type Summary = { date: string; score: number }[];
@@ -37,11 +37,19 @@ export default function Calendar({
 	const [open, setOpen] = useState(false);
 	const week = buildWeek(selected);
 
-	// Months on screen: the viewed one plus the one or two the selected week spans.
+	// Full weeks (edges spill into neighbouring months, shown muted). Collapsed
+	// always follows the selected month so the selected week is always a row.
+	const v = open ? view : { year: sy, month: sm };
+	const rows = buildMonthWeeks(v.year, v.month);
+	const show = (row: string[]) => open || row.includes(selected);
+
+	// Months on screen, including neighbours spilling into the first/last week.
 	const need = [
 		...new Set([
-			monthKey(view.year, view.month),
-			...week.map((d) => monthKey(+d.slice(0, 4), +d.slice(5, 7))),
+			monthKey(v.year, v.month),
+			...(open ? rows.flat() : week).map((d) =>
+				monthKey(+d.slice(0, 4), +d.slice(5, 7)),
+			),
 		]),
 	].map((k) => k.split("-").map(Number));
 	const selectedKey = monthKey(sy, sm);
@@ -72,24 +80,15 @@ export default function Calendar({
 		setView({ year: sy, month: sm });
 		setOpen((o) => !o);
 	};
-	// Month as week rows. The selected week is always complete (it may spill into
-	// a neighbouring month) so it can stay visible, alone, when collapsed.
-	const cells = buildMonthGrid(view.year, view.month);
-	const show = (row: (string | null)[]) => open || row.includes(selected);
-	const rows = Array.from({ length: Math.ceil(cells.length / 7) }, (_, i) => {
-		const r = cells.slice(i * 7, i * 7 + 7);
-		while (r.length < 7) r.push(null);
-		return r.includes(selected) ? week : r;
-	});
 	const shift = (delta: number) =>
 		setView(({ year, month }) => {
 			const d = new Date(year, month - 1 + delta, 1);
 			return { year: d.getFullYear(), month: d.getMonth() + 1 };
 		});
-	const title = new Date(view.year, view.month - 1, 1).toLocaleDateString(
-		"en-US",
-		{ month: "long", year: "numeric" },
-	);
+	const title = new Date(v.year, v.month - 1, 1).toLocaleDateString("en-US", {
+		month: "long",
+		year: "numeric",
+	});
 
 	return (
 		<section className={styles.calendar} aria-label="Calendar">
@@ -128,15 +127,13 @@ export default function Calendar({
 			</div>
 			{rows.map((row) => (
 				<div
-					key={row.find(Boolean)}
+					key={row[0]}
 					className={styles.row}
 					data-show={show(row) || undefined}
 					aria-hidden={!show(row)}
 				>
 					<div className={styles.rowInner}>
-						{row.map((date, i) => {
-							// biome-ignore lint/suspicious/noArrayIndexKey: blanks are static
-							if (!date) return <div key={`blank-${i}`} />;
+						{row.map((date) => {
 							const score = scores.get(date);
 							return (
 								<Link
@@ -147,7 +144,7 @@ export default function Calendar({
 									className={styles.day}
 									aria-current={date === selected ? "date" : undefined}
 									data-today={date === today || undefined}
-									data-outside={+date.slice(5, 7) !== view.month || undefined}
+									data-outside={+date.slice(5, 7) !== v.month || undefined}
 									tabIndex={show(row) ? undefined : -1}
 									aria-label={
 										score === undefined ? date : `${date}, score ${score}`
