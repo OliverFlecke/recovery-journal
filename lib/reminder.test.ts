@@ -21,3 +21,20 @@ test("reminder local time", () => {
 		},
 	);
 });
+
+test("localParts: half-hour zones match the hour containing 21:30", () => {
+	// 16:00Z is 21:30 in India, so an hourly cron still hits hour 21 exactly once.
+	assert.equal(
+		localParts(new Date("2026-12-08T16:00:00Z"), "Asia/Kolkata").hour,
+		21,
+	);
+});
+
+test("localParts: follows DST, and the repeated fall-back hour matches twice (known limitation)", () => {
+	const tz = "America/New_York";
+	assert.equal(localParts(new Date("2026-07-01T01:00:00Z"), tz).hour, 21); // EDT, UTC-4
+	assert.equal(localParts(new Date("2026-12-08T02:00:00Z"), tz).hour, 21); // EST, UTC-5
+	const first = localParts(new Date("2026-11-01T05:00:00Z"), tz);
+	const second = localParts(new Date("2026-11-01T06:00:00Z"), tz);
+	assert.deepEqual(first, second);
+});

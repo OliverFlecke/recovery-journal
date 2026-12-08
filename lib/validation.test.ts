@@ -3,7 +3,9 @@ import { test } from "node:test";
 import {
 	isSameOrigin,
 	isValidDate,
+	isValidHour,
 	isValidMonth,
+	isValidTimezone,
 	parseEntryForm,
 	parsePushSubscription,
 } from "./validation.ts";
@@ -102,4 +104,17 @@ test("push subscription", () => {
 		["https://push.example.com/x", keys, "UTC", "21"],
 	] as const)
 		assert.ok(!parsePushSubscription(e, k, tz, h).ok);
+});
+
+test("reminder hour", () => {
+	for (const h of [0, 1, 12, 23]) assert.ok(isValidHour(h));
+	for (const h of [-1, 24, 1.5, "21", null, undefined, Number.NaN])
+		assert.ok(!isValidHour(h));
+});
+
+test("timezone", () => {
+	for (const tz of ["UTC", "Asia/Singapore", "America/New_York"])
+		assert.ok(isValidTimezone(tz));
+	for (const tz of ["", "Mars/Base", "x".repeat(65), 5, null])
+		assert.ok(!isValidTimezone(tz));
 });

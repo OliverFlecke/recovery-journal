@@ -1,4 +1,4 @@
-import { getDb } from "./db";
+import { getDb } from "./db.ts";
 import type { PushSubscriptionInput } from "./validation";
 
 export async function saveSubscription(s: PushSubscriptionInput) {
