@@ -79,11 +79,16 @@ export type PushSubscriptionInput = {
 	p256dh: string;
 	auth: string;
 	timezone: string;
+	reminder_hour: number;
 };
 
 const B64URL = /^[A-Za-z0-9_-]{1,512}$/;
 
-function isValidTimezone(tz: unknown): tz is string {
+export function isValidHour(h: unknown): h is number {
+	return Number.isInteger(h) && (h as number) >= 0 && (h as number) <= 23;
+}
+
+export function isValidTimezone(tz: unknown): tz is string {
 	if (typeof tz !== "string" || tz.length > 64) return false;
 	try {
 		new Intl.DateTimeFormat("en", { timeZone: tz });
@@ -98,6 +103,7 @@ export function parsePushSubscription(
 	endpoint: unknown,
 	keys: unknown,
 	timezone: unknown,
+	hour: unknown,
 ): { ok: true; value: PushSubscriptionInput } | { ok: false; error: string } {
 	const k = (keys ?? {}) as Record<string, unknown>;
 	try {
@@ -120,5 +126,9 @@ export function parsePushSubscription(
 		return { ok: false, error: "Invalid keys" };
 	if (!isValidTimezone(timezone))
 		return { ok: false, error: "Invalid timezone" };
-	return { ok: true, value: { endpoint, p256dh, auth, timezone } };
+	if (!isValidHour(hour)) return { ok: false, error: "Invalid reminder time" };
+	return {
+		ok: true,
+		value: { endpoint, p256dh, auth, timezone, reminder_hour: hour },
+	};
 }

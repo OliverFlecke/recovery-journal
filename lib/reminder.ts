@@ -1,8 +1,6 @@
 import { buildPushPayload } from "@block65/webcrypto-web-push";
 import type { PushSubscriptionInput as Sub } from "./validation";
 
-const REMINDER_HOUR = 21;
-
 // The cron runs hourly in UTC; a subscriber's local date and hour come from their stored timezone.
 export function localParts(now: Date, timeZone: string) {
 	const p = Object.fromEntries(
@@ -62,13 +60,13 @@ export async function sendPush(
 // instead of using getCloudflareContext().
 export async function runReminders(env: CloudflareEnv, now = new Date()) {
 	const { results } = await env.DB.prepare(
-		"SELECT endpoint, p256dh, auth, timezone FROM push_subscriptions",
+		"SELECT endpoint, p256dh, auth, timezone, reminder_hour FROM push_subscriptions",
 	).all<Sub>();
 	const hasEntry = new Map<string, boolean>();
 
 	for (const s of results) {
 		const { date, hour } = localParts(now, s.timezone);
-		if (hour !== REMINDER_HOUR) continue;
+		if (hour !== s.reminder_hour) continue;
 		if (!hasEntry.has(date))
 			hasEntry.set(
 				date,

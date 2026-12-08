@@ -10,3 +10,20 @@
 	font-size: 0.875rem;
 	opacity: 0.75;
 }
+
+.time {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 0.5rem;
+}
+
+.select {
+	min-height: 44px;
+	padding: 0 0.5rem;
+	font-size: 1rem;
+	color: inherit;
+	background: none;
+	border: 1px solid var(--border);
+	border-radius: 8px;
+}

@@ -8,11 +8,14 @@ import {
 	deleteSubscription as deletePushSubscription,
 	getSubscription,
 	saveSubscription as savePushSubscription,
+	updateReminder,
 } from "@/lib/push";
 import { sendPush } from "@/lib/reminder";
 import {
 	isValidDate,
+	isValidHour,
 	isValidMonth,
+	isValidTimezone,
 	parseEntryForm,
 	parsePushSubscription,
 } from "@/lib/validation";
@@ -47,9 +50,15 @@ export async function subscribePush(sub: {
 	endpoint: unknown;
 	keys: unknown;
 	timezone: unknown;
+	hour: unknown;
 }): Promise<{ ok: true } | { ok: false; error: string }> {
 	await requireAccess();
-	const parsed = parsePushSubscription(sub.endpoint, sub.keys, sub.timezone);
+	const parsed = parsePushSubscription(
+		sub.endpoint,
+		sub.keys,
+		sub.timezone,
+		sub.hour,
+	);
 	if (!parsed.ok) return parsed;
 	try {
 		await savePushSubscription(parsed.value);
@@ -62,6 +71,23 @@ export async function subscribePush(sub: {
 export async function unsubscribePush(endpoint: unknown) {
 	await requireAccess();
 	if (typeof endpoint === "string") await deletePushSubscription(endpoint);
+}
+
+// Called on app open (to refresh the timezone) and when the hour changes. Returns the stored
+// hour, or null if the input is invalid or the subscription no longer exists.
+export async function syncReminder(
+	endpoint: unknown,
+	timezone: unknown,
+	hour?: unknown,
+): Promise<number | null> {
+	await requireAccess();
+	if (
+		typeof endpoint !== "string" ||
+		!isValidTimezone(timezone) ||
+		(hour !== undefined && !isValidHour(hour))
+	)
+		return null;
+	return updateReminder(endpoint, timezone, hour ?? null);
 }
 
 // Only sends to a stored subscription: never fetch a caller-supplied URL.

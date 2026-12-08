@@ -87,14 +87,19 @@ test("push subscription", () => {
 		"https://push.example.com/x",
 		keys,
 		"Asia/Singapore",
+		21,
 	);
 	assert.ok(ok.ok);
-	for (const [e, k, tz] of [
-		["http://push.example.com/x", keys, "Asia/Singapore"],
-		["not a url", keys, "Asia/Singapore"],
-		["https://push.example.com/x", { p256dh: "a b", auth: "x" }, "UTC"],
-		["https://push.example.com/x", null, "UTC"],
-		["https://push.example.com/x", keys, "Mars/Base"],
+	for (const [e, k, tz, h] of [
+		["http://push.example.com/x", keys, "Asia/Singapore", 21],
+		["not a url", keys, "Asia/Singapore", 21],
+		["https://push.example.com/x", { p256dh: "a b", auth: "x" }, "UTC", 21],
+		["https://push.example.com/x", null, "UTC", 21],
+		["https://push.example.com/x", keys, "Mars/Base", 21],
+		["https://push.example.com/x", keys, "UTC", 24],
+		["https://push.example.com/x", keys, "UTC", -1],
+		["https://push.example.com/x", keys, "UTC", 20.5],
+		["https://push.example.com/x", keys, "UTC", "21"],
 	] as const)
-		assert.ok(!parsePushSubscription(e, k, tz).ok);
+		assert.ok(!parsePushSubscription(e, k, tz, h).ok);
 });
