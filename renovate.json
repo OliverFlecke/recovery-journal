@@ -55,16 +55,16 @@
 			"groupName": "devDependencies (non-major)"
 		},
 		{
-			"description": "npm: wait 2 days before raising non-major update PRs",
+			"description": "npm: wait 7 days before raising non-major update PRs",
 			"matchManagers": ["npm"],
 			"matchUpdateTypes": ["patch", "minor"],
-			"minimumReleaseAge": "2 days"
+			"minimumReleaseAge": "7 days"
 		},
 		{
-			"description": "npm: wait 7 days before raising major update PRs",
+			"description": "npm: wait 14 days before raising major update PRs",
 			"matchManagers": ["npm"],
 			"matchUpdateTypes": ["major"],
-			"minimumReleaseAge": "7 days"
+			"minimumReleaseAge": "14 days"
 		},
 		{
 			"description": "bump biome in mise.toml and the biome.json schema together",
