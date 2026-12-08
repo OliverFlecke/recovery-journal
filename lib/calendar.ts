@@ -17,3 +17,13 @@ export function buildMonthGrid(year: number, month: number): (string | null)[] {
 		...Array.from({ length: days }, (_, i) => ymd(year, month, i + 1)),
 	];
 }
+
+// The Monday-first week (7 'YYYY-MM-DD' strings) containing `date`.
+export function buildWeek(date: string): string[] {
+	const [y, m, d] = date.split("-").map(Number);
+	const monday = d - ((new Date(y, m - 1, d).getDay() + 6) % 7);
+	return Array.from({ length: 7 }, (_, i) => {
+		const x = new Date(y, m - 1, monday + i);
+		return ymd(x.getFullYear(), x.getMonth() + 1, x.getDate());
+	});
+}

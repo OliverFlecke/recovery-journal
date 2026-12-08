@@ -1,9 +1,10 @@
 "use client";
 
+import { ChevronDown, ChevronLeft, ChevronRight } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { getMonthSummary } from "@/app/actions";
-import { buildMonthGrid, localToday } from "@/lib/calendar";
+import { buildMonthGrid, buildWeek, localToday } from "@/lib/calendar";
 import styles from "./Calendar.module.css";
 
 type Summary = { date: string; score: number }[];
@@ -32,23 +33,53 @@ export default function Calendar({
 	// "" on the server/hydration so today's marker can't cause a mismatch.
 	const today = useSyncExternalStore(noopSubscribe, localToday, () => "");
 
-	const key = monthKey(view.year, view.month);
-	const isSelectedMonth = key === monthKey(sy, sm);
-	const summary = isSelectedMonth ? initialSummary : fetched[key];
+	const [open, setOpen] = useState(false);
+	const week = buildWeek(selected);
 
-	// biome-ignore lint/correctness/useExhaustiveDependencies: initialSummary re-triggers the fetch after the cache is dropped
+	// Months on screen: the viewed one plus the one or two the selected week spans.
+	const need = [
+		...new Set([
+			monthKey(view.year, view.month),
+			...week.map((d) => monthKey(+d.slice(0, 4), +d.slice(5, 7))),
+		]),
+	].map((k) => k.split("-").map(Number));
+	const selectedKey = monthKey(sy, sm);
+	const needKey = need.map(([y, m]) => monthKey(y, m)).join(",");
+
+	// biome-ignore lint/correctness/useExhaustiveDependencies: needKey encodes `need`; initialSummary re-triggers the fetch after the cache is dropped
 	useEffect(() => {
-		if (isSelectedMonth) return;
 		let stale = false; // a faster month switch must not be overwritten by this response
-		getMonthSummary(view.year, view.month).then((s) => {
-			if (!stale) setFetched((f) => ({ ...f, [key]: s }));
-		});
+		for (const [y, m] of need) {
+			const k = monthKey(y, m);
+			if (k === selectedKey) continue;
+			getMonthSummary(y, m).then((s) => {
+				if (!stale) setFetched((f) => ({ ...f, [k]: s }));
+			});
+		}
 		return () => {
 			stale = true;
 		};
-	}, [isSelectedMonth, key, view.year, view.month, initialSummary]);
+	}, [needKey, selectedKey, initialSummary]);
 
-	const scores = new Map(summary?.map((e) => [e.date, e.score]));
+	const scores = new Map<string, number>();
+	for (const [y, m] of need) {
+		const k = monthKey(y, m);
+		for (const e of (k === selectedKey ? initialSummary : fetched[k]) ?? [])
+			scores.set(e.date, e.score);
+	}
+	const toggle = () => {
+		setView({ year: sy, month: sm });
+		setOpen((o) => !o);
+	};
+	// Month as week rows. The selected week is always complete (it may spill into
+	// a neighbouring month) so it can stay visible, alone, when collapsed.
+	const cells = buildMonthGrid(view.year, view.month);
+	const show = (row: (string | null)[]) => open || row.includes(selected);
+	const rows = Array.from({ length: Math.ceil(cells.length / 7) }, (_, i) => {
+		const r = cells.slice(i * 7, i * 7 + 7);
+		while (r.length < 7) r.push(null);
+		return r.includes(selected) ? week : r;
+	});
 	const shift = (delta: number) =>
 		setView(({ year, month }) => {
 			const d = new Date(year, month - 1 + delta, 1);
@@ -66,9 +97,10 @@ export default function Calendar({
 					type="button"
 					className={styles.nav}
 					aria-label="Previous month"
+					hidden={!open}
 					onClick={() => shift(-1)}
 				>
-					‹
+					<ChevronLeft aria-hidden="true" />
 				</button>
 				<h2 className={styles.title} aria-live="polite">
 					{title}
@@ -77,46 +109,68 @@ export default function Calendar({
 					type="button"
 					className={styles.nav}
 					aria-label="Next month"
+					hidden={!open}
 					onClick={() => shift(1)}
 				>
-					›
+					<ChevronRight aria-hidden="true" />
 				</button>
 			</header>
-			<div className={styles.grid}>
+			<div className={styles.weekdays}>
 				{WEEKDAYS.map((w) => (
 					<div key={w} className={styles.weekday}>
 						{w}
 					</div>
 				))}
-				{buildMonthGrid(view.year, view.month).map((date, i) => {
-					// biome-ignore lint/suspicious/noArrayIndexKey: leading blanks are static
-					if (!date) return <div key={`blank-${i}`} />;
-					const score = scores.get(date);
-					const day = Number(date.slice(8));
-					return (
-						<Link
-							key={date}
-							href={`/?date=${date}`}
-							scroll={false}
-							prefetch={false}
-							className={styles.day}
-							aria-current={date === selected ? "date" : undefined}
-							data-today={date === today || undefined}
-							aria-label={
-								score === undefined ? date : `${date}, score ${score}`
-							}
-						>
-							{day}
-							{score !== undefined && (
-								<span
-									className={styles.dot}
-									style={{ "--score": score } as React.CSSProperties}
-								/>
-							)}
-						</Link>
-					);
-				})}
 			</div>
+			{rows.map((row) => (
+				<div
+					key={row.find(Boolean)}
+					className={styles.row}
+					data-show={show(row) || undefined}
+					aria-hidden={!show(row)}
+				>
+					<div className={styles.rowInner}>
+						{row.map((date, i) => {
+							// biome-ignore lint/suspicious/noArrayIndexKey: blanks are static
+							if (!date) return <div key={`blank-${i}`} />;
+							const score = scores.get(date);
+							return (
+								<Link
+									key={date}
+									href={`/?date=${date}`}
+									scroll={false}
+									prefetch={false}
+									className={styles.day}
+									aria-current={date === selected ? "date" : undefined}
+									data-today={date === today || undefined}
+									data-outside={+date.slice(5, 7) !== view.month || undefined}
+									tabIndex={show(row) ? undefined : -1}
+									aria-label={
+										score === undefined ? date : `${date}, score ${score}`
+									}
+								>
+									{Number(date.slice(8))}
+									{score !== undefined && (
+										<span
+											className={styles.dot}
+											style={{ "--score": score } as React.CSSProperties}
+										/>
+									)}
+								</Link>
+							);
+						})}
+					</div>
+				</div>
+			))}
+			<button
+				type="button"
+				className={styles.toggle}
+				aria-label={open ? "Show week" : "Show month"}
+				aria-expanded={open}
+				onClick={toggle}
+			>
+				<ChevronDown aria-hidden="true" className={styles.chevron} />
+			</button>
 		</section>
 	);
 }

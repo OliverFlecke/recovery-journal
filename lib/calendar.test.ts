@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { buildMonthGrid, localToday, ymd } from "./calendar.ts";
+import { buildMonthGrid, buildWeek, localToday, ymd } from "./calendar.ts";
 
 test("grid is Monday-first", () => {
 	// 2024-02-01 is a Thursday, leap year
@@ -18,4 +18,9 @@ test("grid is Monday-first", () => {
 test("local dates", () => {
 	assert.equal(ymd(2024, 3, 5), "2024-03-05");
 	assert.equal(localToday(new Date(2024, 0, 1, 0, 30)), "2024-01-01");
+});
+
+test("buildWeek is Monday-first and crosses months", () => {
+	assert.equal(buildWeek("2026-12-02")[0], "2026-11-30");
+	assert.equal(buildWeek("2026-12-06")[6], "2026-12-06");
 });
