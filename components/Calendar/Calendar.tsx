@@ -4,6 +4,7 @@ import { ChevronDown, ChevronLeft, ChevronRight } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { getMonthSummary } from "@/app/actions";
+import SettingsLink from "@/components/SettingsLink/SettingsLink";
 import { buildMonthGrid, buildWeek, localToday } from "@/lib/calendar";
 import styles from "./Calendar.module.css";
 
@@ -93,27 +94,30 @@ export default function Calendar({
 	return (
 		<section className={styles.calendar} aria-label="Calendar">
 			<header className={styles.header}>
-				<button
-					type="button"
-					className={styles.nav}
-					aria-label="Previous month"
-					hidden={!open}
-					onClick={() => shift(-1)}
-				>
-					<ChevronLeft aria-hidden="true" />
-				</button>
-				<h2 className={styles.title} aria-live="polite">
-					{title}
-				</h2>
-				<button
-					type="button"
-					className={styles.nav}
-					aria-label="Next month"
-					hidden={!open}
-					onClick={() => shift(1)}
-				>
-					<ChevronRight aria-hidden="true" />
-				</button>
+				<SettingsLink />
+				<div className={styles.month}>
+					<button
+						type="button"
+						className={styles.nav}
+						aria-label="Previous month"
+						hidden={!open}
+						onClick={() => shift(-1)}
+					>
+						<ChevronLeft aria-hidden="true" />
+					</button>
+					<h2 className={styles.title} aria-live="polite">
+						{title}
+					</h2>
+					<button
+						type="button"
+						className={styles.nav}
+						aria-label="Next month"
+						hidden={!open}
+						onClick={() => shift(1)}
+					>
+						<ChevronRight aria-hidden="true" />
+					</button>
+				</div>
 			</header>
 			<div className={styles.weekdays}>
 				{WEEKDAYS.map((w) => (
