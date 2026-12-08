@@ -76,12 +76,12 @@ export default function Reminders({ publicKey }: { publicKey: string }) {
 		<section className={styles.reminders}>
 			{status === "off" && (
 				<button type="button" className={shared.button} onClick={enable}>
-					Enable 21:00 reminder
+					Enable reminders
 				</button>
 			)}
 			{status === "on" && (
 				<button type="button" className={shared.button} onClick={disable}>
-					Disable reminder
+					Disable reminders
 				</button>
 			)}
 			{status === "unsupported" && (
