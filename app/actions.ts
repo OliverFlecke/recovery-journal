@@ -73,7 +73,7 @@ export async function unsubscribePush(endpoint: unknown) {
 	if (typeof endpoint === "string") await deletePushSubscription(endpoint);
 }
 
-// Called on app open (to refresh the timezone) and when the hour changes. Returns the stored
+// Called on app open (TimezoneSync refreshes the timezone) and when the hour changes in Settings. Returns the stored
 // hour, or null if the input is invalid or the subscription no longer exists.
 export async function syncReminder(
 	endpoint: unknown,

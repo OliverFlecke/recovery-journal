@@ -47,7 +47,11 @@ export async function sendPush(
 			privateKey: env.VAPID_PRIVATE_KEY,
 		},
 	);
-	const res = await fetch(s.endpoint, payload);
+	// Bounded so one hanging push service cannot stall the rest of the run.
+	const res = await fetch(s.endpoint, {
+		...payload,
+		signal: AbortSignal.timeout(10_000),
+	});
 	if (res.status === 404 || res.status === 410)
 		await env.DB.prepare("DELETE FROM push_subscriptions WHERE endpoint = ?")
 			.bind(s.endpoint)
@@ -65,18 +69,18 @@ export async function runReminders(env: CloudflareEnv, now = new Date()) {
 	const hasEntry = new Map<string, boolean>();
 
 	for (const s of results) {
-		const { date, hour } = localParts(now, s.timezone);
-		if (hour !== s.reminder_hour) continue;
-		if (!hasEntry.has(date))
-			hasEntry.set(
-				date,
-				!!(await env.DB.prepare("SELECT 1 FROM entries WHERE date = ?")
-					.bind(date)
-					.first()),
-			);
-		if (hasEntry.get(date)) continue;
-
+		// Everything per subscription is inside the try: one failure must not skip the others.
 		try {
+			const { date, hour } = localParts(now, s.timezone);
+			if (hour !== s.reminder_hour) continue;
+			if (!hasEntry.has(date))
+				hasEntry.set(
+					date,
+					!!(await env.DB.prepare("SELECT 1 FROM entries WHERE date = ?")
+						.bind(date)
+						.first()),
+				);
+			if (hasEntry.get(date)) continue;
 			await sendPush(env, s, REMINDER);
 		} catch (e) {
 			console.error("push error", e);
