@@ -19,3 +19,12 @@ export async function deleteSubscription(endpoint: string) {
 		.bind(endpoint)
 		.run();
 }
+
+export async function getSubscription(endpoint: string) {
+	return getDb()
+		.prepare(
+			"SELECT endpoint, p256dh, auth, timezone FROM push_subscriptions WHERE endpoint = ?",
+		)
+		.bind(endpoint)
+		.first<PushSubscriptionInput>();
+}

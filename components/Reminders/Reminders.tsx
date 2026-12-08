@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { subscribePush, unsubscribePush } from "@/app/actions";
+import { sendTestPush, subscribePush, unsubscribePush } from "@/app/actions";
 import shared from "../EntryPanel/shared.module.css";
 import styles from "./Reminders.module.css";
 
@@ -71,6 +71,19 @@ export default function Reminders({ publicKey }: { publicKey: string }) {
 		}
 	}
 
+	async function sendTest() {
+		setError("");
+		try {
+			const sub = await (
+				await navigator.serviceWorker.ready
+			).pushManager.getSubscription();
+			const res = sub ? await sendTestPush(sub.endpoint) : null;
+			if (!res?.ok) setError(res?.error ?? "Not subscribed");
+		} catch {
+			setError("Could not send test");
+		}
+	}
+
 	if (status === "loading") return null;
 	return (
 		<section className={styles.reminders}>
@@ -80,9 +93,14 @@ export default function Reminders({ publicKey }: { publicKey: string }) {
 				</button>
 			)}
 			{status === "on" && (
-				<button type="button" className={shared.button} onClick={disable}>
-					Disable reminders
-				</button>
+				<>
+					<button type="button" className={shared.button} onClick={sendTest}>
+						Send test notification
+					</button>
+					<button type="button" className={shared.button} onClick={disable}>
+						Disable reminders
+					</button>
+				</>
 			)}
 			{status === "unsupported" && (
 				<p className={styles.hint}>

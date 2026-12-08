@@ -1,12 +1,15 @@
 "use server";
 
+import { getCloudflareContext } from "@opennextjs/cloudflare";
 import { revalidatePath } from "next/cache";
 import { requireAccess } from "@/lib/access";
 import * as db from "@/lib/entries";
 import {
 	deleteSubscription as deletePushSubscription,
+	getSubscription,
 	saveSubscription as savePushSubscription,
 } from "@/lib/push";
+import { sendPush } from "@/lib/reminder";
 import {
 	isValidDate,
 	isValidMonth,
@@ -59,4 +62,25 @@ export async function subscribePush(sub: {
 export async function unsubscribePush(endpoint: unknown) {
 	await requireAccess();
 	if (typeof endpoint === "string") await deletePushSubscription(endpoint);
+}
+
+// Only sends to a stored subscription: never fetch a caller-supplied URL.
+export async function sendTestPush(
+	endpoint: unknown,
+): Promise<{ ok: true } | { ok: false; error: string }> {
+	await requireAccess();
+	const sub =
+		typeof endpoint === "string" ? await getSubscription(endpoint) : null;
+	if (!sub) return { ok: false, error: "Not subscribed" };
+	try {
+		const status = await sendPush(getCloudflareContext().env, sub, {
+			title: "Recovery Journal",
+			body: "Test: notifications are working.",
+		});
+		return status < 300
+			? { ok: true }
+			: { ok: false, error: `Push failed (${status})` };
+	} catch {
+		return { ok: false, error: "Could not send test" };
+	}
 }

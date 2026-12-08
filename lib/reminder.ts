@@ -1,4 +1,5 @@
 import { buildPushPayload } from "@block65/webcrypto-web-push";
+import type { PushSubscriptionInput as Sub } from "./validation";
 
 const REMINDER_HOUR = 21;
 
@@ -19,12 +20,43 @@ export function localParts(now: Date, timeZone: string) {
 	return { date: `${p.year}-${p.month}-${p.day}`, hour: Number(p.hour) };
 }
 
-type Sub = {
-	endpoint: string;
-	p256dh: string;
-	auth: string;
-	timezone: string;
+const REMINDER = {
+	title: "Recovery Journal",
+	body: "No entry yet today. Take a minute to log how it went.",
 };
+
+// Sends one push and returns the push service's status. 404/410 mean the subscription is gone
+// (app removed, permission revoked), so the row is deleted.
+export async function sendPush(
+	env: CloudflareEnv,
+	s: Sub,
+	data: { title: string; body: string },
+) {
+	const payload = await buildPushPayload(
+		{
+			data,
+			// Drop it if undelivered after an hour; the topic replaces any pending one.
+			options: { ttl: 3600, topic: "daily-reminder" },
+		},
+		{
+			endpoint: s.endpoint,
+			expirationTime: null,
+			keys: { p256dh: s.p256dh, auth: s.auth },
+		},
+		{
+			subject: env.VAPID_SUBJECT,
+			publicKey: env.VAPID_PUBLIC_KEY,
+			privateKey: env.VAPID_PRIVATE_KEY,
+		},
+	);
+	const res = await fetch(s.endpoint, payload);
+	if (res.status === 404 || res.status === 410)
+		await env.DB.prepare("DELETE FROM push_subscriptions WHERE endpoint = ?")
+			.bind(s.endpoint)
+			.run();
+	else if (!res.ok) console.error("push failed", res.status);
+	return res.status;
+}
 
 // Runs from the Worker's scheduled handler, outside a request, so it takes env explicitly
 // instead of using getCloudflareContext().
@@ -32,11 +64,6 @@ export async function runReminders(env: CloudflareEnv, now = new Date()) {
 	const { results } = await env.DB.prepare(
 		"SELECT endpoint, p256dh, auth, timezone FROM push_subscriptions",
 	).all<Sub>();
-	const vapid = {
-		subject: env.VAPID_SUBJECT,
-		publicKey: env.VAPID_PUBLIC_KEY,
-		privateKey: env.VAPID_PRIVATE_KEY,
-	};
 	const hasEntry = new Map<string, boolean>();
 
 	for (const s of results) {
@@ -52,31 +79,7 @@ export async function runReminders(env: CloudflareEnv, now = new Date()) {
 		if (hasEntry.get(date)) continue;
 
 		try {
-			const payload = await buildPushPayload(
-				{
-					data: {
-						title: "Recovery Journal",
-						body: "No entry yet today. Take a minute to log how it went.",
-					},
-					// Drop it if undelivered after an hour; the topic replaces any pending one.
-					options: { ttl: 3600, topic: "daily-reminder" },
-				},
-				{
-					endpoint: s.endpoint,
-					expirationTime: null,
-					keys: { p256dh: s.p256dh, auth: s.auth },
-				},
-				vapid,
-			);
-			const res = await fetch(s.endpoint, payload);
-			// 404/410: the subscription is gone (app removed, permission revoked).
-			if (res.status === 404 || res.status === 410)
-				await env.DB.prepare(
-					"DELETE FROM push_subscriptions WHERE endpoint = ?",
-				)
-					.bind(s.endpoint)
-					.run();
-			else if (!res.ok) console.error("push failed", res.status);
+			await sendPush(env, s, REMINDER);
 		} catch (e) {
 			console.error("push error", e);
 		}
