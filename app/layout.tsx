@@ -19,7 +19,12 @@ export const metadata: Metadata = {
 	appleWebApp: { capable: true, title: "Journal" },
 };
 
-export const viewport: Viewport = { themeColor: "#2f6f5e" };
+export const viewport: Viewport = {
+	themeColor: [
+		{ media: "(prefers-color-scheme: light)", color: "#ffffff" },
+		{ media: "(prefers-color-scheme: dark)", color: "#0a0a0a" },
+	],
+};
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
 	return (
