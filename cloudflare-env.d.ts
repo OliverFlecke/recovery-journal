@@ -5,7 +5,7 @@ interface __BaseEnv_CloudflareEnv {
 	DB: D1Database;
 	ASSETS: Fetcher;
 	CF_ACCESS_TEAM_DOMAIN: "fleckenstein.cloudflareaccess.com";
-	VAPID_SUBJECT: "https://CHANGE-ME.example.com";
+	VAPID_SUBJECT: "https://recovery-journal.flecke.xyz";
 	VAPID_PUBLIC_KEY: "BEz6EQdUXu5rDqYKRdUv5i_HdQOKBItZn1jYOQLgqoLM4ivYRo95XIwl0YSBNq5JwPJjuiTaLXS99BclpVFo0dg";
 	CF_ACCESS_AUD: "cfba27f8204937f6365ec1a6a9973b62a2796ef430cd4a51d9f0ab1a6b0c495d";
 	VAPID_PRIVATE_KEY: string;
