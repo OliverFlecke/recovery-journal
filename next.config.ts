@@ -8,6 +8,8 @@ const nextConfig: NextConfig = {
 	experimental: { authInterrupts: true }, // enables unauthorized() + app/unauthorized.tsx
 };
 
-initOpenNextCloudflareForDev();
+initOpenNextCloudflareForDev(
+	process.env.E2E ? { persist: { path: ".wrangler/e2e/v3" } } : undefined,
+);
 
 export default nextConfig;

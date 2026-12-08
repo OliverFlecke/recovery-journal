@@ -32,6 +32,7 @@ Full plan and decisions: `.claude/plan.md` — read it before starting work and 
 
 - `pnpm dev` – local dev with D1/R2 bindings
 - `pnpm lint` / `pnpm format` – biome
+- `pnpm test` – unit tests (`node --test`); `pnpm test:e2e` – Playwright against `next dev` (port 3100, own D1 in `.wrangler/e2e`, push stubbed in `e2e/push-mock.ts`; run `pnpm exec playwright install chromium` once)
 - `pnpm db:migrate:local` / `pnpm db:migrate:remote` – apply D1 migrations
 - `pnpm preview` – build with OpenNext and run in the Workers runtime; `pnpm deploy` – deploy
 - Commits: conventional commits (enforced by hk); one commit per plan step. Commit with `mise x -- git commit` so hook tools (betterleaks) are on PATH. If `pnpm lint` prints only an ESLint JSON error, run `node_modules/.bin/biome check` instead. `mise.toml` is user-local, don't commit it.
@@ -41,3 +42,11 @@ Full plan and decisions: `.claude/plan.md` — read it before starting work and 
 - Do not enable `cacheComponents` / `partialPrefetching` in `next.config.ts`: on Cloudflare Workers (OpenNext) every dynamic request hangs and returns 500 ("Worker's code had hung"). It only shows up in `pnpm preview`, not `pnpm dev`.
 - Calendar day links use `prefetch={false}`; otherwise production prefetches ~30 dynamic pages (each hitting D1) per page view.
 - Media uploaded then replaced/removed before Save is never deleted from R2 (orphan); only a saved entry's old media is cleaned up.
+
+<!-- BEGIN:nextjs-agent-upgrade -->
+
+## Next.js upgrade reminders
+
+Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
+
+<!-- END:nextjs-agent-upgrade -->
