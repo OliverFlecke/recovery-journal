@@ -1,10 +1,10 @@
 [tools]
 hk = "2.13"
 node = "26"
-pnpm = "12.28"
+pnpm = "12.29"
 actionlint = "1"
 betterleaks = "1.10.1"
-wrangler = "4.172"
+wrangler = "4.173"
 biome = "2.6.10"
 yamllint = "1.38.0"
 
