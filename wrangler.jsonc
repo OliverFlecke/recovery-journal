@@ -10,10 +10,12 @@
 		"directory": ".open-next/assets",
 		"binding": "ASSETS"
 	},
-	"triggers": { "crons": ["0 * * * *"] },
+	"triggers": {
+		"crons": ["0 * * * *"]
+	},
 	"observability": {
 		"logs": {
-			"enabled": false,
+			"enabled": true,
 			"invocation_logs": true
 		}
 	},
