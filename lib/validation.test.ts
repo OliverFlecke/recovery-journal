@@ -50,16 +50,23 @@ test("months", () => {
 	])
 		assert.ok(!isValidMonth(y, m));
 });
+const media = (...items: unknown[]) => JSON.stringify(items);
+const photo = {
+	media_key: `media/${U}.jpg`,
+	media_type: "image/jpeg",
+	caption: "",
+};
+
 test("entry form", () => {
 	assert.ok(form({ date: "2024-01-01", score: "0", body: "x" }).ok);
-	assert.ok(
-		form({
-			date: "2024-01-01",
-			score: "10",
-			media_key: `media/${U}.jpg`,
-			media_type: "image/jpeg",
-		}).ok,
-	);
+	assert.ok(form({ date: "2024-01-01", score: "10", media: media(photo) }).ok);
+	const ok = form({
+		date: "2024-01-01",
+		score: "5",
+		media: media(photo, { ...photo, caption: "x".repeat(500) }),
+	});
+	assert.ok(ok.ok);
+	assert.deepEqual(ok.ok && ok.value.media[0], photo);
 	for (const bad of [
 		{ date: "2024-01-01", score: "11" },
 		{ date: "2024-01-01", score: "-1" },
@@ -69,16 +76,23 @@ test("entry form", () => {
 		{
 			date: "2024-01-01",
 			score: "5",
-			media_key: "media/../x.jpg",
-			media_type: "image/jpeg",
+			media: media({ ...photo, media_key: "media/../x.jpg" }),
 		},
-		{ date: "2024-01-01", score: "5", media_key: `media/${U}.jpg` },
+		{ date: "2024-01-01", score: "5", media: "not json" },
+		{ date: "2024-01-01", score: "5", media: "{}" },
+		{ date: "2024-01-01", score: "5", media: media("x") },
 		{
 			date: "2024-01-01",
 			score: "5",
-			media_key: `media/${U}.jpg`,
-			media_type: "text/html",
+			media: media({ ...photo, media_type: "text/html" }),
 		},
+		{ date: "2024-01-01", score: "5", media: media({ ...photo, caption: 5 }) },
+		{
+			date: "2024-01-01",
+			score: "5",
+			media: media({ ...photo, caption: "x".repeat(501) }),
+		},
+		{ date: "2024-01-01", score: "5", media: media(...Array(21).fill(photo)) },
 	])
 		assert.ok(!form(bad).ok, JSON.stringify(bad));
 });

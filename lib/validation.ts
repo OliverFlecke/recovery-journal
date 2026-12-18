@@ -1,4 +1,6 @@
 export const MAX_BODY = 10_000;
+export const MAX_CAPTION = 500;
+export const MAX_MEDIA_PER_ENTRY = 20;
 
 // CSRF guard for route handlers (server actions get Next's own check). Browsers always send
 // Origin on POST, so a missing or mismatched one is rejected.
@@ -34,8 +36,7 @@ export type EntryInput = {
 	date: string;
 	body: string;
 	score: number;
-	media_key: string | null;
-	media_type: string | null;
+	media: { media_key: string; media_type: string; caption: string }[];
 };
 
 // Parses untrusted form fields; returns the clean input or an error message.
@@ -58,20 +59,32 @@ export function parseEntryForm(
 	if (body.length > MAX_BODY)
 		return { ok: false, error: `Text is too long (max ${MAX_BODY})` };
 
-	// Empty string (unset form field) means no media.
-	const key = get("media_key") || null;
-	const type = get("media_type") || null;
-	if ((key === null) !== (type === null))
-		return { ok: false, error: "media_key and media_type go together" };
-	if (key !== null && (typeof key !== "string" || !MEDIA_KEY.test(key)))
-		return { ok: false, error: "Invalid media key" };
-	if (type !== null && (typeof type !== "string" || !MEDIA_TYPE.test(type)))
-		return { ok: false, error: "Invalid media type" };
+	// JSON array of {media_key, media_type, caption}; empty or unset means no media.
+	const rawMedia = get("media") || "[]";
+	let list: unknown;
+	try {
+		list = typeof rawMedia === "string" ? JSON.parse(rawMedia) : null;
+	} catch {
+		list = null;
+	}
+	if (!Array.isArray(list) || list.length > MAX_MEDIA_PER_ENTRY)
+		return { ok: false, error: "Invalid media list" };
+	const media: EntryInput["media"] = [];
+	for (const item of list) {
+		const { media_key, media_type, caption } = (item ?? {}) as Record<
+			string,
+			unknown
+		>;
+		if (typeof media_key !== "string" || !MEDIA_KEY.test(media_key))
+			return { ok: false, error: "Invalid media key" };
+		if (typeof media_type !== "string" || !MEDIA_TYPE.test(media_type))
+			return { ok: false, error: "Invalid media type" };
+		if (typeof caption !== "string" || caption.length > MAX_CAPTION)
+			return { ok: false, error: `Caption is too long (max ${MAX_CAPTION})` };
+		media.push({ media_key, media_type, caption });
+	}
 
-	return {
-		ok: true,
-		value: { date, body, score, media_key: key, media_type: type },
-	};
+	return { ok: true, value: { date, body, score, media } };
 }
 
 export type PushSubscriptionInput = {

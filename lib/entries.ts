@@ -1,12 +1,20 @@
-import { type Entry, getDb } from "./db";
-import { getMedia } from "./media";
+import { type Entry, getDb, type Media } from "./db.ts";
+import { getMedia } from "./media.ts";
 import type { EntryInput } from "./validation";
 
 export async function getEntry(date: string): Promise<Entry | null> {
-	return getDb()
-		.prepare("SELECT * FROM entries WHERE date = ?")
+	const row = await getDb()
+		.prepare("SELECT date, body, score, updated_at FROM entries WHERE date = ?")
 		.bind(date)
-		.first<Entry>();
+		.first<Omit<Entry, "media">>();
+	if (!row) return null;
+	const { results } = await getDb()
+		.prepare(
+			"SELECT media_key, media_type, caption FROM entry_media WHERE date = ? ORDER BY id",
+		)
+		.bind(date)
+		.all<Media>();
+	return { ...row, media: results };
 }
 
 export async function getMonthSummary(year: number, month: number) {
@@ -23,29 +31,40 @@ export async function getMonthSummary(year: number, month: number) {
 	return results;
 }
 
-export async function upsertEntry(e: EntryInput): Promise<void> {
-	await getDb()
-		.prepare(
-			`INSERT INTO entries (date, body, score, media_key, media_type)
-       VALUES (?, ?, ?, ?, ?)
-       ON CONFLICT(date) DO UPDATE SET
-         body = excluded.body, score = excluded.score,
-         media_key = excluded.media_key, media_type = excluded.media_type,
-         updated_at = datetime('now')`,
-		)
-		.bind(e.date, e.body, e.score, e.media_key, e.media_type)
-		.run();
+// Replaces the day's entry and its media rows in one batch (atomic on D1).
+async function upsertEntry(e: EntryInput): Promise<void> {
+	const db = getDb();
+	await db.batch([
+		db
+			.prepare(
+				`INSERT INTO entries (date, body, score) VALUES (?, ?, ?)
+         ON CONFLICT(date) DO UPDATE SET
+           body = excluded.body, score = excluded.score,
+           updated_at = datetime('now')`,
+			)
+			.bind(e.date, e.body, e.score),
+		db.prepare("DELETE FROM entry_media WHERE date = ?").bind(e.date),
+		...e.media.map((m) =>
+			db
+				.prepare(
+					"INSERT INTO entry_media (date, media_key, media_type, caption) VALUES (?, ?, ?, ?)",
+				)
+				.bind(e.date, m.media_key, m.media_type, m.caption),
+		),
+	]);
 }
 
-// Upserts, then deletes the previous media object if it was replaced or removed.
+// Saves the entry, then deletes R2 objects no longer attached to it.
 // Throws if a new media_key is not in R2 or its type does not match the stored one.
 export async function saveEntryWithMedia(e: EntryInput): Promise<void> {
-	const old = (await getEntry(e.date))?.media_key ?? null;
-	if (e.media_key && e.media_key !== old) {
-		const head = await getMedia().head(e.media_key);
-		if (!head || head.httpMetadata?.contentType !== e.media_type)
+	const old = (await getEntry(e.date))?.media.map((m) => m.media_key) ?? [];
+	const kept = e.media.map((m) => m.media_key);
+	for (const m of e.media) {
+		if (old.includes(m.media_key)) continue;
+		const head = await getMedia().head(m.media_key);
+		if (!head || head.httpMetadata?.contentType !== m.media_type)
 			throw new Error("Unknown media");
 	}
 	await upsertEntry(e);
-	if (old && old !== e.media_key) await getMedia().delete(old);
+	for (const key of old) if (!kept.includes(key)) await getMedia().delete(key);
 }

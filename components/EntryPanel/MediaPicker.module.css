@@ -16,6 +16,31 @@
 	color: inherit;
 }
 
+.item {
+	display: flex;
+	flex-direction: column;
+	gap: 0.5rem;
+}
+
+.caption {
+	display: flex;
+	flex-direction: column;
+	gap: 0.25rem;
+	font-size: 1rem;
+	font-weight: 600;
+}
+
+.caption input {
+	min-height: 44px;
+	padding: 0 0.5rem;
+	font: inherit;
+	font-weight: 400;
+	color: inherit;
+	background: none;
+	border: 1px solid var(--border);
+	border-radius: 8px;
+}
+
 .progress {
 	width: 100%;
 }

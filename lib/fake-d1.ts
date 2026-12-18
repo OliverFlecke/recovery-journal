@@ -31,6 +31,9 @@ export function createFakeD1() {
 			};
 			return q;
 		},
+		batch(stmts: { run(): Promise<unknown> }[]) {
+			return Promise.all(stmts.map((s) => s.run()));
+		},
 	} as unknown as D1Database;
 	return { d1, raw };
 }

@@ -1,11 +1,12 @@
 "use client";
 
+import type { Dispatch, SetStateAction } from "react";
 import { useState } from "react";
+import type { Media } from "@/lib/db";
+import { MAX_CAPTION } from "@/lib/validation";
 import MediaDisplay from "./MediaDisplay";
 import styles from "./MediaPicker.module.css";
 import shared from "./shared.module.css";
-
-type Media = { key: string; type: string } | null;
 
 // XHR rather than fetch: fetch cannot report upload progress.
 function upload(file: File, onProgress: (pct: number) => void) {
@@ -27,24 +28,32 @@ function upload(file: File, onProgress: (pct: number) => void) {
 }
 
 export default function MediaPicker({
-	initial,
+	media,
+	onChange,
 	onBusy,
 }: {
-	initial: Media;
+	media: Media[];
+	onChange: Dispatch<SetStateAction<Media[]>>;
 	onBusy: (busy: boolean) => void;
 }) {
-	const [media, setMedia] = useState<Media>(initial);
 	const [progress, setProgress] = useState<number | null>(null);
 	const [error, setError] = useState("");
 	const [inputKey, setInputKey] = useState(0); // remounting clears the file input
 
-	async function pick(file: File | undefined) {
-		if (!file) return;
+	// Uploads one file at a time; each finished upload is appended to the list.
+	async function pick(files: FileList | null) {
+		if (!files?.length) return;
 		setError("");
-		setProgress(0);
 		onBusy(true);
 		try {
-			setMedia(await upload(file, setProgress));
+			for (const file of Array.from(files)) {
+				setProgress(0);
+				const { key, type } = await upload(file, setProgress);
+				onChange((m) => [
+					...m,
+					{ media_key: key, media_type: type, caption: "" },
+				]);
+			}
 		} catch (e) {
 			setError(e instanceof Error ? e.message : "Upload failed");
 		} finally {
@@ -58,19 +67,45 @@ export default function MediaPicker({
 	return (
 		<div className={styles.picker}>
 			<label className={styles.label} htmlFor="media-file">
-				Photo or video
+				Photos or videos
 			</label>
-			{media && <MediaDisplay mediaKey={media.key} type={media.type} />}
-			<input type="hidden" name="media_key" value={media?.key ?? ""} />
-			<input type="hidden" name="media_type" value={media?.type ?? ""} />
+			{media.map((m, i) => (
+				<div key={m.media_key} className={styles.item}>
+					<MediaDisplay mediaKey={m.media_key} type={m.media_type} />
+					<label className={styles.caption}>
+						Caption
+						<input
+							type="text"
+							maxLength={MAX_CAPTION}
+							value={m.caption}
+							onChange={(e) =>
+								onChange((list) =>
+									list.map((x, j) =>
+										j === i ? { ...x, caption: e.target.value } : x,
+									),
+								)
+							}
+						/>
+					</label>
+					<button
+						type="button"
+						className={shared.button}
+						disabled={uploading}
+						onClick={() => onChange((list) => list.filter((_, j) => j !== i))}
+					>
+						Remove
+					</button>
+				</div>
+			))}
 			<input
 				key={inputKey}
 				id="media-file"
 				className={styles.file}
 				type="file"
 				accept="image/*,video/*"
+				multiple
 				disabled={uploading}
-				onChange={(e) => pick(e.target.files?.[0])}
+				onChange={(e) => pick(e.target.files)}
 			/>
 			{uploading && (
 				<progress
@@ -84,16 +119,6 @@ export default function MediaPicker({
 				<p className={styles.error} role="alert">
 					{error}
 				</p>
-			)}
-			{media && (
-				<button
-					type="button"
-					className={shared.button}
-					disabled={uploading}
-					onClick={() => setMedia(null)}
-				>
-					Remove
-				</button>
 			)}
 		</div>
 	);

@@ -14,9 +14,14 @@ export default function EntryView({
 		<div className={styles.view}>
 			<p className={styles.score}>Score: {entry.score} / 10</p>
 			{entry.body && <p className={styles.body}>{entry.body}</p>}
-			{entry.media_key && entry.media_type && (
-				<MediaDisplay mediaKey={entry.media_key} type={entry.media_type} />
-			)}
+			{entry.media.map((m) => (
+				<figure key={m.media_key} className={styles.figure}>
+					<MediaDisplay mediaKey={m.media_key} type={m.media_type} />
+					{m.caption && (
+						<figcaption className={styles.caption}>{m.caption}</figcaption>
+					)}
+				</figure>
+			))}
 			<button type="button" className={shared.button} onClick={onEdit}>
 				Edit
 			</button>

@@ -2,7 +2,7 @@
 
 import { useActionState, useState } from "react";
 import { saveEntry } from "@/app/actions";
-import type { Entry } from "@/lib/db";
+import type { Entry, Media } from "@/lib/db";
 import { MAX_BODY } from "@/lib/validation";
 import styles from "./EntryForm.module.css";
 import MediaPicker from "./MediaPicker";
@@ -23,6 +23,7 @@ export default function EntryForm({
 	// Controlled, because React resets uncontrolled fields after every action (even failed ones).
 	const [body, setBody] = useState(entry?.body ?? "");
 	const [score, setScore] = useState<number | null>(entry?.score ?? null);
+	const [media, setMedia] = useState<Media[]>(entry?.media ?? []);
 	const [uploading, setUploading] = useState(false);
 
 	const [error, action, pending] = useActionState(
@@ -37,6 +38,7 @@ export default function EntryForm({
 	return (
 		<form action={action} className={styles.form}>
 			<input type="hidden" name="date" value={date} />
+			<input type="hidden" name="media" value={JSON.stringify(media)} />
 			<div>
 				<label className={styles.label} htmlFor="entry-body">
 					Notes
@@ -51,14 +53,7 @@ export default function EntryForm({
 				/>
 			</div>
 			<ScoreInput value={score} onChange={setScore} />
-			<MediaPicker
-				initial={
-					entry?.media_key && entry.media_type
-						? { key: entry.media_key, type: entry.media_type }
-						: null
-				}
-				onBusy={setUploading}
-			/>
+			<MediaPicker media={media} onChange={setMedia} onBusy={setUploading} />
 			{error && (
 				<p className={styles.error} role="alert">
 					{error}
